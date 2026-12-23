@@ -69,12 +69,35 @@ resize = Metaco::Ext.resize_event(
 puts resize[:framebuffer_width]
 ~~~
 
-Native texture operations require a metaco build with texture support:
+Native texture operations need metaco 0.3.0 or newer. This example copies a texture through a compute shader and prints `true`:
 
 ~~~ruby
+require "metaco"
+require "metaco/ext"
+shader = <<~MSL
+  #include <metal_stdlib>
+  using namespace metal;
+  kernel void compute_shader(texture2d<float, access::write> output [[texture(0)]],
+                             texture2d<float> input [[texture(1)]],
+                             uint2 gid [[thread_position_in_grid]]) {
+    output.write(input.read(gid), gid);
+  }
+MSL
+rgba_bytes = "\xFF\x00\x00\xFF".b * 4
+
+Metaco.init
+handle = Metaco.window_create(2, 2, "Texture")
+Metaco.compile_compute_shader(handle, shader)
 texture = Metaco::Ext.texture_create(handle, 2, 2, rgba_bytes)
 Metaco::Ext.bind_compute_texture(handle, 0, texture)
+Metaco.dispatch_compute(handle, "")
+p Metaco::Ext.read_pixels(handle) == rgba_bytes
+Metaco.poll_events(handle).each { |event| p Metaco::Ext.normalize_event(event) }
+Metaco::Ext.texture_destroy(texture)
+Metaco.window_destroy(handle)
 ~~~
+
+Texture index 0 is `[[texture(1)]]` in the shader, because `[[texture(0)]]` is the output.
 
 ## Development
 

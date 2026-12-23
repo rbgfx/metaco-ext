@@ -39,7 +39,7 @@ module Metaco
 
     def native
       require "metaco" unless Metaco.respond_to?(:texture_create)
-      raise LoadError, "metaco with texture support is required" unless Metaco.respond_to?(:texture_create)
+      raise LoadError, "metaco 0.3.0 or newer is required for textures and pixel readback" unless Metaco.respond_to?(:texture_create)
       Metaco
     end
     private_class_method :native
