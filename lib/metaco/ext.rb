@@ -28,6 +28,7 @@ module Metaco
 
     def normalize_event(event)
       event = event.transform_keys(&:to_sym)
+      event[:type] = event[:type].to_sym if event[:type]
       event[:modifiers] = Array(event[:modifiers]).map(&:to_sym).freeze if event.key?(:modifiers)
       event.freeze
     end

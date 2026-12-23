@@ -1,6 +1,13 @@
 module Metaco
   module Ext
     VERSION: String
-    # See the writing guide of rbs: https://github.com/ruby/rbs#guides
+
+    def self?.texture_create: (untyped handle, Integer width, Integer height, String bytes, **untyped options) -> untyped
+    def self?.texture_update: (untyped texture, String bytes) -> nil
+    def self?.texture_destroy: (untyped texture) -> nil
+    def self?.bind_compute_texture: (untyped handle, Integer index, untyped texture) -> nil
+    def self?.read_pixels: (untyped handle, ?source: Symbol) -> String
+    def self?.normalize_event: (Hash[untyped, untyped] event) -> Hash[Symbol, untyped]
+    def self?.resize_event: (width: Integer, height: Integer, ?framebuffer_width: Integer, ?framebuffer_height: Integer) -> Hash[Symbol, untyped]
   end
 end

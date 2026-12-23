@@ -21,6 +21,14 @@ RSpec.describe Metaco::Ext do
     expect(Metaco::Ext.read_pixels(:handle)).to eq(bytes)
   end
 
+  it "converts event types and modifiers to symbols without changing the source" do
+    source = {"type" => "key_press", "modifiers" => ["shift"]}.freeze
+    event = Metaco::Ext.normalize_event(source)
+
+    expect(event).to eq(type: :key_press, modifiers: [:shift])
+    expect(event).to be_frozen
+  end
+
   it "normalizes resize events" do
     event = Metaco::Ext.resize_event(width: 10, height: 8, framebuffer_width: 20, framebuffer_height: 16)
 
