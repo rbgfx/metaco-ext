@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0] - 2026-12-24
 
 - Add `key_name`, which turns the key code of an event into a name such as `:left` or `:space`.
 - Accept the window height as the second argument of `normalize_event` to count the mouse position from the top of the window.
