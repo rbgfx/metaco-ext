@@ -29,6 +29,18 @@ RSpec.describe Metaco::Ext do
     expect(event).to be_frozen
   end
 
+  it "names key codes" do
+    expect([123, 49, 0, 104].map { |code| Metaco::Ext.key_name(code) }).to eq(%i[left space a kana])
+    expect(Metaco::Ext.key_name(999)).to be_nil
+  end
+
+  it "counts mouse positions from the top when it knows the height" do
+    click = {type: :mouse_press, x: 5.0, y: 0.0}
+
+    expect(Metaco::Ext.normalize_event(click, 100)).to eq(type: :mouse_press, x: 5.0, y: 99.0)
+    expect(Metaco::Ext.normalize_event(click)).to eq(click)
+    expect(Metaco::Ext.normalize_event({type: :focus}, 100)).to eq(type: :focus)
+  end
   it "normalizes resize events" do
     event = Metaco::Ext.resize_event(width: 10, height: 8, framebuffer_width: 20, framebuffer_height: 16)
 

@@ -20,6 +20,7 @@ metaco-ext adds Ruby-side helpers around the native [metaco](https://github.com/
 - Texture create, update, bind, and destroy helpers.
 - Compute and framebuffer pixel readback delegation.
 - Frozen, symbol-keyed event normalization.
+- Names for key codes, and mouse positions from the top left corner.
 - Logical and framebuffer dimensions in resize events.
 - No in-memory substitute for native texture resources.
 
@@ -68,6 +69,30 @@ resize = Metaco::Ext.resize_event(
 
 puts resize[:framebuffer_width]
 ~~~
+
+Metaco reports keys as macOS key codes and counts the mouse position from the bottom of the window. This example prints key names, and clicks from the top left corner:
+
+~~~ruby
+require "metaco"
+require "metaco/ext"
+
+Metaco.init
+handle = Metaco.window_create(320, 240, "Events")
+until Metaco.should_close?(handle)
+  _, height = Metaco.window_size(handle)
+  Metaco.poll_events(handle).each do |raw|
+    event = Metaco::Ext.normalize_event(raw, height)
+    case event[:type]
+    when :key_press then puts Metaco::Ext.key_name(event[:key]) || event[:key]
+    when :mouse_press then puts "click at #{event[:x]}, #{event[:y]}"
+    end
+  end
+  sleep 0.01
+end
+Metaco.window_destroy(handle)
+~~~
+
+A name tells the position of a key on a US keyboard, so it suits controls such as W, A, S, and D. Use `event[:char]` for text.
 
 Native texture operations need metaco 0.3.0 or newer. This example copies a texture through a compute shader and prints `true`:
 

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Add `key_name`, which turns the key code of an event into a name such as `:left` or `:space`.
+- Accept the window height as the second argument of `normalize_event` to count the mouse position from the top of the window.
 - Convert string event types to symbols in `normalize_event`, as it already does for modifiers.
 - Name the required metaco version when an older or missing one lacks texture support.
 - Add RBS signatures for the helper methods.
