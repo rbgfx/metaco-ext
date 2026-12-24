@@ -92,6 +92,8 @@ end
 Metaco.window_destroy(handle)
 ~~~
 
+With the height, `normalize_event` also makes the `:dy` of `:mouse_move` events grow downward. Metaco versions newer than 0.4.0 report this movement. The `:dy` of `:scroll` events stays positive for scrolling up.
+
 A name tells the position of a key on a US keyboard, so it suits controls such as W, A, S, and D. Use `event[:char]` for text.
 
 Native texture operations need metaco 0.3.0 or newer. This example copies a texture through a compute shader and prints `true`:

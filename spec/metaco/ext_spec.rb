@@ -41,6 +41,15 @@ RSpec.describe Metaco::Ext do
     expect(Metaco::Ext.normalize_event(click)).to eq(click)
     expect(Metaco::Ext.normalize_event({type: :focus}, 100)).to eq(type: :focus)
   end
+
+  it "turns the movement of the mouse with its position, but not the scroll distance" do
+    move = {"type" => "mouse_move", "x" => 5.0, "y" => 0.0, "dx" => 2.0, "dy" => 3.0}
+
+    expect(Metaco::Ext.normalize_event(move, 100)).to eq(type: :mouse_move, x: 5.0, y: 99.0, dx: 2.0, dy: -3.0)
+    expect(Metaco::Ext.normalize_event(move)).to include(y: 0.0, dy: 3.0)
+    expect(Metaco::Ext.normalize_event({type: :scroll, dx: 0.0, dy: 3.0}, 100)).to include(dy: 3.0)
+  end
+
   it "normalizes resize events" do
     event = Metaco::Ext.resize_event(width: 10, height: 8, framebuffer_width: 20, framebuffer_height: 16)
 

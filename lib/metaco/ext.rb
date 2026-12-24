@@ -59,11 +59,12 @@ module Metaco
     def key_name(code) = KEY_NAMES[code]
 
     # Metaco counts y from the bottom of the window. With the logical height of the window, y
-    # counts from the top, as in images.
+    # counts from the top, as in images, and the dy of a mouse movement grows downward with it.
     def normalize_event(event, height = nil)
       event = event.transform_keys(&:to_sym)
       event[:y] = height - 1 - event[:y] if height && event[:y]
       event[:type] = event[:type].to_sym if event[:type]
+      event[:dy] = 0 - event[:dy] if height && event[:dy] && event[:type] == :mouse_move
       event[:modifiers] = Array(event[:modifiers]).map(&:to_sym).freeze if event.key?(:modifiers)
       event.freeze
     end

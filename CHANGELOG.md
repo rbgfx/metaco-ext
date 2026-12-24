@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Turn the `:dy` of `:mouse_move` events downward in `normalize_event` when it counts the position from the top. A metaco version newer than 0.4.0 reports this movement.
+
 ## [0.2.0] - 2026-12-24
 
 - Add `key_name`, which turns the key code of an event into a name such as `:left` or `:space`.
