@@ -50,6 +50,21 @@ RSpec.describe Metaco::Ext do
     expect(Metaco::Ext.normalize_event({type: :scroll, dx: 0.0, dy: 3.0}, 100)).to include(dy: 3.0)
   end
 
+  it "polls events with the height that the window had at that moment" do
+    allow(Metaco).to receive(:texture_create)
+    allow(Metaco).to receive(:window_size).with(:handle).and_return([200, 100])
+    allow(Metaco).to receive(:poll_events).with(:handle, timeout: 0).and_return([
+      {type: :mouse_move, x: 5.0, y: 0.0, dx: 0.0, dy: 2.0},
+      {type: :resize, width: 200, height: 150, framebuffer_width: 400, framebuffer_height: 300},
+      {type: :mouse_press, x: 5.0, y: 0.0},
+      {type: :key_press, key: 49}
+    ])
+
+    events = Metaco::Ext.poll_events(:handle, timeout: 0)
+    expect(events.map { |event| event.values_at(:type, :y, :dy) }).to eq([[:mouse_move, 99.0, -2.0], [:resize, nil, nil], [:mouse_press, 149.0, nil], [:key_press, nil, nil]])
+    expect(events).to all(be_frozen)
+  end
+
   it "normalizes resize events" do
     event = Metaco::Ext.resize_event(width: 10, height: 8, framebuffer_width: 20, framebuffer_height: 16)
 

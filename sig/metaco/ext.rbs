@@ -7,6 +7,7 @@ module Metaco
     def self?.texture_destroy: (untyped texture) -> nil
     def self?.bind_compute_texture: (untyped handle, Integer index, untyped texture) -> nil
     def self?.read_pixels: (untyped handle, ?source: Symbol) -> String
+    def self?.poll_events: (untyped handle, **untyped options) -> Array[Hash[Symbol, untyped]]
     def self?.key_name: (Integer code) -> Symbol?
     def self?.normalize_event: (Hash[untyped, untyped] event, ?Integer? height) -> Hash[Symbol, untyped]
     def self?.resize_event: (width: Integer, height: Integer, ?framebuffer_width: Integer, ?framebuffer_height: Integer) -> Hash[Symbol, untyped]

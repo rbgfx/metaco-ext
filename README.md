@@ -19,7 +19,7 @@ metaco-ext adds Ruby-side helpers around the native [metaco](https://github.com/
 
 - Texture create, update, bind, and destroy helpers.
 - Compute and framebuffer pixel readback delegation.
-- Frozen, symbol-keyed event normalization.
+- Frozen events with symbol keys, one by one or directly from a window.
 - Names for key codes, and mouse positions from the top left corner.
 - Logical and framebuffer dimensions in resize events.
 - No in-memory substitute for native texture resources.
@@ -79,9 +79,7 @@ require "metaco/ext"
 Metaco.init
 handle = Metaco.window_create(320, 240, "Events")
 until Metaco.should_close?(handle)
-  _, height = Metaco.window_size(handle)
-  Metaco.poll_events(handle).each do |raw|
-    event = Metaco::Ext.normalize_event(raw, height)
+  Metaco::Ext.poll_events(handle).each do |event|
     case event[:type]
     when :key_press then puts Metaco::Ext.key_name(event[:key]) || event[:key]
     when :mouse_press then puts "click at #{event[:x]}, #{event[:y]}"
@@ -92,7 +90,9 @@ end
 Metaco.window_destroy(handle)
 ~~~
 
-With the height, `normalize_event` also makes the `:dy` of `:mouse_move` events grow downward. Metaco versions newer than 0.4.0 report this movement. The `:dy` of `:scroll` events stays positive for scrolling up.
+`poll_events` takes the `timeout:` of `Metaco.poll_events`, for metaco 0.4.0 or newer. It keeps positions right while the user resizes the window. To convert a single event, pass it to `normalize_event` with the height of the window.
+
+Both also make the `:dy` of `:mouse_move` events grow downward. Metaco versions newer than 0.4.0 report this movement. The `:dy` of `:scroll` events stays positive for scrolling up.
 
 A name tells the position of a key on a US keyboard, so it suits controls such as W, A, S, and D. Use `event[:char]` for text.
 
@@ -119,7 +119,7 @@ texture = Metaco::Ext.texture_create(handle, 2, 2, rgba_bytes)
 Metaco::Ext.bind_compute_texture(handle, 0, texture)
 Metaco.dispatch_compute(handle, "")
 p Metaco::Ext.read_pixels(handle) == rgba_bytes
-Metaco.poll_events(handle).each { |event| p Metaco::Ext.normalize_event(event) }
+Metaco::Ext.poll_events(handle).each { |event| p event }
 Metaco::Ext.texture_destroy(texture)
 Metaco.window_destroy(handle)
 ~~~

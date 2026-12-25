@@ -55,6 +55,17 @@ module Metaco
       native.read_pixels(handle, source: source)
     end
 
+    # Returns the normalized events of a window, with positions from its top left corner. Events that arrive
+    # together with a new window size are measured with the size that the window had at that moment.
+    def poll_events(handle, **options)
+      height = native.window_size(handle).last
+      native.poll_events(handle, **options).map do |event|
+        event = normalize_event(event, height)
+        height = event[:height] if event[:type] == :resize
+        event
+      end
+    end
+
     # Returns the name of the key code in a key event, or nil for an unknown code.
     def key_name(code) = KEY_NAMES[code]
 
