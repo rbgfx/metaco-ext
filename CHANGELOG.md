@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.0] - 2026-12-25
 
 - Add `poll_events`, which returns the normalized events of a window with positions from its top left corner. The loop in the README used the old height for mouse events that arrived together with a new window size.
 
