@@ -40,11 +40,14 @@ module Metaco
       def initialize
         @keys = {}
         @buttons = {}
+        @pressed = []
+        @clicked = []
       end
 
       # Takes the events of one poll_events call, and returns them.
       def update(events)
         @pressed = []
+        @clicked = []
         events.each do |event|
           @mouse_x, @mouse_y = event.values_at(:x, :y) if event[:x] && event[:y]
           case event[:type]
@@ -53,7 +56,9 @@ module Metaco
             @pressed << name unless @keys[name]
             @keys[name] = true
           when :key_release then @keys.delete(Ext.key_name(event[:key]) || event[:key])
-          when :mouse_press then @buttons[event[:button]] = true
+          when :mouse_press
+            @clicked << event[:button]
+            @buttons[event[:button]] = true
           when :mouse_release then @buttons.delete(event[:button])
           when :blur
             # The window hears of no release while another one has the focus.
@@ -66,10 +71,13 @@ module Metaco
       def key_down?(name) = @keys.key?(name)
 
       # Whether the key went down in the last update. A key that repeats does not count again.
-      def key_pressed?(name) = @pressed.to_a.include?(name)
+      def key_pressed?(name) = @pressed.include?(name)
 
       # Metaco numbers the buttons 0 (left), 1 (right), and 2 (middle).
       def mouse_down?(button = 0) = @buttons.key?(button)
+
+      # Whether the button went down in the last update.
+      def mouse_pressed?(button = 0) = @clicked.include?(button)
     end
 
     module_function

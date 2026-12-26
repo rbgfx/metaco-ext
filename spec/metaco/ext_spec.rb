@@ -71,6 +71,20 @@ RSpec.describe Metaco::Ext do
     expect(event).to include(type: :resize, framebuffer_width: 20)
   end
 
+  it "notices clicks in the update in which they begin" do
+    input = Metaco::Ext::Input.new
+    pressed = -> { [input.mouse_pressed?, input.mouse_pressed?(1), input.mouse_down?] }
+    expect(pressed.call).to eq([false, false, false])
+
+    input.update([{type: :mouse_press, button: 0, x: 1.0, y: 1.0}])
+    expect(pressed.call).to eq([true, false, true])
+    input.update([])
+    expect(pressed.call).to eq([false, false, true])
+
+    input.update([{type: :mouse_press, button: 1, x: 1.0, y: 1.0}, {type: :mouse_release, button: 1, x: 1.0, y: 1.0}, {type: :mouse_release, button: 0, x: 1.0, y: 1.0}])
+    expect(pressed.call).to eq([false, true, false])
+  end
+
   it "remembers the keys and mouse buttons that are down" do
     input = Metaco::Ext::Input.new
     expect([input.key_down?(:w), input.key_pressed?(:w), input.mouse_down?, input.mouse_x]).to eq([false, false, false, nil])

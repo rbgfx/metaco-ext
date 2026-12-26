@@ -9,6 +9,7 @@ module Metaco
       def key_down?: (Symbol | Integer name) -> bool
       def key_pressed?: (Symbol | Integer name) -> bool
       def mouse_down?: (?Integer button) -> bool
+      def mouse_pressed?: (?Integer button) -> bool
     end
 
     def self?.texture_create: (untyped handle, Integer width, Integer height, String bytes, **untyped options) -> untyped

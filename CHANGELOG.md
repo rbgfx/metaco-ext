@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Add `mouse_pressed?` to `Input`, which tells in one frame that a mouse button went down, as `key_pressed?` does for keys. It also notices clicks that are shorter than a frame.
+
 ## [0.5.0] - 2026-12-26
 
 - Add `Metaco::Ext::Input`, which knows the keys and mouse buttons that are down.

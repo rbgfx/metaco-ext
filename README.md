@@ -116,7 +116,7 @@ end
 Metaco.window_destroy(handle)
 ~~~
 
-`key_pressed?` is true only in the frame in which the key went down. `mouse_down?` takes a button number, 0 (left) by default, and `mouse_x` and `mouse_y` are the last position. All keys and buttons count as released when the window loses the focus.
+`key_pressed?` is true only in the frame in which the key went down, and `mouse_pressed?` does the same for a mouse button. It also notices a click that began and ended between two frames, which `mouse_down?` misses. Both `mouse_pressed?` and `mouse_down?` take a button number, 0 (left) by default, and `mouse_x` and `mouse_y` are the last position. All keys and buttons count as released when the window loses the focus.
 
 A name tells the position of a key on a US keyboard, so it suits controls such as W, A, S, and D. Use `event[:char]` for text.
 
