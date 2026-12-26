@@ -33,6 +33,45 @@ module Metaco
     }.freeze
     private_constant :KEY_NAMES
 
+    # Remembers which keys and mouse buttons are down between the events of a window.
+    class Input
+      attr_reader :mouse_x, :mouse_y
+
+      def initialize
+        @keys = {}
+        @buttons = {}
+      end
+
+      # Takes the events of one poll_events call, and returns them.
+      def update(events)
+        @pressed = []
+        events.each do |event|
+          @mouse_x, @mouse_y = event.values_at(:x, :y) if event[:x] && event[:y]
+          case event[:type]
+          when :key_press
+            name = Ext.key_name(event[:key]) || event[:key]
+            @pressed << name unless @keys[name]
+            @keys[name] = true
+          when :key_release then @keys.delete(Ext.key_name(event[:key]) || event[:key])
+          when :mouse_press then @buttons[event[:button]] = true
+          when :mouse_release then @buttons.delete(event[:button])
+          when :blur
+            # The window hears of no release while another one has the focus.
+            @keys.clear
+            @buttons.clear
+          end
+        end
+      end
+
+      def key_down?(name) = @keys.key?(name)
+
+      # Whether the key went down in the last update. A key that repeats does not count again.
+      def key_pressed?(name) = @pressed.to_a.include?(name)
+
+      # Metaco numbers the buttons 0 (left), 1 (right), and 2 (middle).
+      def mouse_down?(button = 0) = @buttons.key?(button)
+    end
+
     module_function
 
     def texture_create(handle, width, height, bytes, **options)

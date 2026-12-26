@@ -2,6 +2,15 @@ module Metaco
   module Ext
     VERSION: String
 
+    class Input
+      attr_reader mouse_x: Numeric?
+      attr_reader mouse_y: Numeric?
+      def update: (Array[Hash[Symbol, untyped]] events) -> Array[Hash[Symbol, untyped]]
+      def key_down?: (Symbol | Integer name) -> bool
+      def key_pressed?: (Symbol | Integer name) -> bool
+      def mouse_down?: (?Integer button) -> bool
+    end
+
     def self?.texture_create: (untyped handle, Integer width, Integer height, String bytes, **untyped options) -> untyped
     def self?.texture_update: (untyped texture, String bytes) -> nil
     def self?.texture_destroy: (untyped texture) -> nil

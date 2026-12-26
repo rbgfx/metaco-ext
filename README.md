@@ -94,6 +94,30 @@ Metaco.window_destroy(handle)
 
 Both also make the `:dy` of `:mouse_move` events grow downward. Metaco versions newer than 0.4.0 report this movement. The `:dy` of `:scroll` events stays positive for scrolling up.
 
+A game asks in every frame which keys are down. `Input` remembers that between the events:
+
+~~~ruby
+require "metaco"
+require "metaco/ext"
+
+Metaco.init
+handle = Metaco.window_create(320, 240, "Move with W, A, S, and D")
+input = Metaco::Ext::Input.new
+x = y = 0
+until Metaco.should_close?(handle)
+  input.update(Metaco::Ext.poll_events(handle))
+  x += 1 if input.key_down?(:d)
+  x -= 1 if input.key_down?(:a)
+  y += 1 if input.key_down?(:s)
+  y -= 1 if input.key_down?(:w)
+  puts "jump at #{x}, #{y}" if input.key_pressed?(:space)
+  sleep 1 / 60.0
+end
+Metaco.window_destroy(handle)
+~~~
+
+`key_pressed?` is true only in the frame in which the key went down. `mouse_down?` takes a button number, 0 (left) by default, and `mouse_x` and `mouse_y` are the last position. All keys and buttons count as released when the window loses the focus.
+
 A name tells the position of a key on a US keyboard, so it suits controls such as W, A, S, and D. Use `event[:char]` for text.
 
 Native texture operations need metaco 0.3.0 or newer. This example copies a texture through a compute shader and prints `true`:

@@ -70,4 +70,24 @@ RSpec.describe Metaco::Ext do
 
     expect(event).to include(type: :resize, framebuffer_width: 20)
   end
+
+  it "remembers the keys and mouse buttons that are down" do
+    input = Metaco::Ext::Input.new
+    expect([input.key_down?(:w), input.key_pressed?(:w), input.mouse_down?, input.mouse_x]).to eq([false, false, false, nil])
+
+    events = [{type: :key_press, key: 13}, {type: :key_press, key: 200}, {type: :mouse_press, button: 1, x: 5.0, y: 9.0}]
+    expect(input.update(events)).to eq(events)
+    expect([input.key_down?(:w), input.key_pressed?(:w), input.key_down?(200), input.key_down?(:a)]).to eq([true, true, true, false])
+    expect([input.mouse_down?(1), input.mouse_down?, input.mouse_x, input.mouse_y]).to eq([true, false, 5.0, 9.0])
+
+    input.update([{type: :key_press, key: 13, repeat: true}, {type: :mouse_release, button: 1, x: 6.0, y: 9.0}])
+    expect([input.key_down?(:w), input.key_pressed?(:w), input.mouse_down?(1), input.mouse_x]).to eq([true, false, false, 6.0])
+
+    # A short press starts and ends within one update.
+    input.update([{type: :key_press, key: 49}, {type: :key_release, key: 49}, {type: :key_release, key: 13}])
+    expect([input.key_down?(:space), input.key_pressed?(:space), input.key_down?(:w)]).to eq([false, true, false])
+
+    input.update([{type: :key_press, key: 0}, {type: :mouse_press, button: 0, x: 1.0, y: 1.0}, {type: :blur}])
+    expect([input.key_down?(:a), input.mouse_down?]).to eq([false, false])
+  end
 end
