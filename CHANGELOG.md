@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.5.0] - 2026-12-26
 
 - Add `Metaco::Ext::Input`, which knows the keys and mouse buttons that are down.
 
