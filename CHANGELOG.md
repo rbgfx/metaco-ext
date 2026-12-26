@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.6.0] - 2026-12-26
 
 - Add `mouse_pressed?` to `Input`, which tells in one frame that a mouse button went down, as `key_pressed?` does for keys. It also notices clicks that are shorter than a frame.
 
