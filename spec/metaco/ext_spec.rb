@@ -21,6 +21,13 @@ RSpec.describe Metaco::Ext do
     expect(Metaco::Ext.read_pixels(:handle)).to eq(bytes)
   end
 
+  it "asks for a newer metaco when textures are missing" do
+    expect(Metaco).not_to respond_to(:texture_create)
+    expect(Metaco::Ext).to receive(:require).with("metaco")
+
+    expect { Metaco::Ext.read_pixels(:handle) }.to raise_error(LoadError, /metaco 0\.3\.0 or newer/)
+  end
+
   it "converts event types and modifiers to symbols without changing the source" do
     source = {"type" => "key_press", "modifiers" => ["shift"]}.freeze
     event = Metaco::Ext.normalize_event(source)
@@ -35,9 +42,9 @@ RSpec.describe Metaco::Ext do
   end
 
   it "counts mouse positions from the top when it knows the height" do
-    click = {type: :mouse_press, x: 5.0, y: 0.0}
+    click = {type: :mouse_press, x: 5.0, y: 30.0}
 
-    expect(Metaco::Ext.normalize_event(click, 100)).to eq(type: :mouse_press, x: 5.0, y: 99.0)
+    expect(Metaco::Ext.normalize_event(click, 100)).to eq(type: :mouse_press, x: 5.0, y: 69.0)
     expect(Metaco::Ext.normalize_event(click)).to eq(click)
     expect(Metaco::Ext.normalize_event({type: :focus}, 100)).to eq(type: :focus)
   end
